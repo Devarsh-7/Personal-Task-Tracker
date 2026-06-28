@@ -1,0 +1,22 @@
+# System & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Nested directories (handled by their respective .gitignores, but added here for safety)
+**/node_modules/
+**/.env
+**/.env.local
+**/dist/
+**/build/
+
+# Local guides & specification files (hidden from repository)
+PRD-Task-Tracker.md
+Claude.md
+CLAUDE.md
