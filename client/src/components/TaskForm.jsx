@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X, Calendar, AlertCircle } from 'lucide-react';
 
-const TaskForm = ({ isOpen, onClose, onSubmit, editingTask }) => {
+const TaskForm = ({ isOpen, onClose, onSubmit, editingTask, isSubmitting }) => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -107,7 +107,8 @@ const TaskForm = ({ isOpen, onClose, onSubmit, editingTask }) => {
           </h2>
           <button 
             onClick={onClose}
-            className="p-1 rounded-lg text-on-surface-variant hover:bg-white/5 hover:text-on-surface transition-colors"
+            disabled={isSubmitting}
+            className="p-1 rounded-lg text-on-surface-variant hover:bg-white/5 hover:text-on-surface transition-colors disabled:opacity-30 disabled:pointer-events-none"
           >
             <X className="w-5 h-5" />
           </button>
@@ -131,8 +132,9 @@ const TaskForm = ({ isOpen, onClose, onSubmit, editingTask }) => {
               name="title"
               value={formData.title}
               onChange={handleChange}
+              disabled={isSubmitting}
               placeholder="e.g. Design Landing Page"
-              className={`w-full bg-[#131315]/60 border rounded-lg py-2 px-3 text-on-surface font-sans placeholder-on-surface-variant/40 focus:outline-none focus:ring-1 transition-all ${
+              className={`w-full bg-[#131315]/60 border rounded-lg py-2 px-3 text-on-surface font-sans placeholder-on-surface-variant/40 focus:outline-none focus:ring-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                 errors.title 
                   ? 'border-[#f43f5e] focus:border-[#f43f5e] focus:ring-[#f43f5e]/25' 
                   : 'border-white/10 focus:border-secondary focus:ring-secondary/25'
@@ -161,9 +163,10 @@ const TaskForm = ({ isOpen, onClose, onSubmit, editingTask }) => {
               name="description"
               value={formData.description}
               onChange={handleChange}
+              disabled={isSubmitting}
               rows="3"
               placeholder="Describe the task objective..."
-              className={`w-full bg-[#131315]/60 border rounded-lg py-2 px-3 text-on-surface font-sans placeholder-on-surface-variant/40 focus:outline-none focus:ring-1 transition-all ${
+              className={`w-full bg-[#131315]/60 border rounded-lg py-2 px-3 text-on-surface font-sans placeholder-on-surface-variant/40 focus:outline-none focus:ring-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                 errors.description 
                   ? 'border-[#f43f5e] focus:border-[#f43f5e] focus:ring-[#f43f5e]/25' 
                   : 'border-white/10 focus:border-secondary focus:ring-secondary/25'
@@ -188,7 +191,8 @@ const TaskForm = ({ isOpen, onClose, onSubmit, editingTask }) => {
                 name="priority"
                 value={formData.priority}
                 onChange={handleChange}
-                className="w-full bg-[#131315]/60 border border-white/10 rounded-lg py-2 px-3 text-on-surface font-sans focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/25 transition-all"
+                disabled={isSubmitting}
+                className="w-full bg-[#131315]/60 border border-white/10 rounded-lg py-2 px-3 text-on-surface font-sans focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <option value="Low">Low</option>
                 <option value="Medium">Medium</option>
@@ -205,7 +209,8 @@ const TaskForm = ({ isOpen, onClose, onSubmit, editingTask }) => {
                 name="status"
                 value={formData.status}
                 onChange={handleChange}
-                className="w-full bg-[#131315]/60 border border-white/10 rounded-lg py-2 px-3 text-on-surface font-sans focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/25 transition-all"
+                disabled={isSubmitting}
+                className="w-full bg-[#131315]/60 border border-white/10 rounded-lg py-2 px-3 text-on-surface font-sans focus:outline-none focus:border-secondary focus:ring-1 focus:ring-secondary/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <option value="Pending">Pending</option>
                 <option value="In Progress">In Progress</option>
@@ -226,7 +231,8 @@ const TaskForm = ({ isOpen, onClose, onSubmit, editingTask }) => {
                 name="dueDate"
                 value={formData.dueDate}
                 onChange={handleChange}
-                className={`w-full bg-[#131315]/60 border rounded-lg py-2 px-3 text-on-surface font-sans focus:outline-none focus:ring-1 transition-all ${
+                disabled={isSubmitting}
+                className={`w-full bg-[#131315]/60 border rounded-lg py-2 px-3 text-on-surface font-sans focus:outline-none focus:ring-1 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                   errors.dueDate 
                     ? 'border-[#f43f5e] focus:border-[#f43f5e] focus:ring-[#f43f5e]/25' 
                     : 'border-white/10 focus:border-secondary focus:ring-secondary/25'
@@ -246,15 +252,27 @@ const TaskForm = ({ isOpen, onClose, onSubmit, editingTask }) => {
             <button
               type="button"
               onClick={onClose}
-              className="px-6 py-2 rounded-lg font-sans text-label-md text-on-surface border border-white/10 hover:bg-white/5 active:scale-95 transition-all"
+              disabled={isSubmitting}
+              className="px-6 py-2 rounded-lg font-sans text-label-md text-on-surface border border-white/10 hover:bg-white/5 active:scale-95 disabled:opacity-50 disabled:pointer-events-none transition-all"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="glass-button-primary text-on-secondary px-6 py-2 rounded-lg font-sans text-label-md active:scale-95 transition-transform"
+              disabled={isSubmitting}
+              className="glass-button-primary text-on-secondary px-6 py-2 rounded-lg font-sans text-label-md active:scale-95 disabled:opacity-50 disabled:pointer-events-none transition-transform flex items-center justify-center gap-2"
             >
-              {editingTask ? 'Save Changes' : 'Create Task'}
+              {isSubmitting ? (
+                <>
+                  <svg className="animate-spin h-4 w-4 text-on-secondary" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  <span>{editingTask ? 'Saving...' : 'Creating...'}</span>
+                </>
+              ) : (
+                editingTask ? 'Save Changes' : 'Create Task'
+              )}
             </button>
           </div>
         </form>

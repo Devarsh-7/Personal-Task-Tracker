@@ -22,6 +22,7 @@ function App() {
   // Form modal state
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Toast state
   const [toast, setToast] = useState(null);
@@ -35,8 +36,8 @@ function App() {
   };
 
   // Fetch tasks when filters or sorting change
-  const fetchTasks = async () => {
-    setLoading(true);
+  const fetchTasks = async (silent = false) => {
+    if (!silent) setLoading(true);
     setError(null);
     try {
       const params = {};
@@ -51,7 +52,7 @@ function App() {
       setError(err.response?.data?.message || 'Could not connect to the task database. Check if your server is running.');
       showToast('Error connecting to task service', 'error');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -68,7 +69,7 @@ function App() {
       await axios.put(`${API_BASE_URL}/tasks/${taskId}`, { status: newStatus });
       showToast('Task status updated', 'success');
       // Refetch in background to sync sorted weights or values
-      fetchTasks();
+      fetchTasks(true);
     } catch (err) {
       setTasks(previousTasks);
       showToast(err.response?.data?.message || 'Failed to update status', 'error');
@@ -86,7 +87,7 @@ function App() {
       await axios.delete(`${API_BASE_URL}/tasks/${taskId}`);
       showToast('Task deleted successfully', 'success');
       // Fetch stats background sync
-      fetchTasks();
+      fetchTasks(true);
     } catch (err) {
       setTasks(previousTasks);
       showToast(err.response?.data?.message || 'Failed to delete task', 'error');
@@ -95,6 +96,7 @@ function App() {
 
   // Handle form submission (create/update)
   const handleFormSubmit = async (formData) => {
+    setIsSubmitting(true);
     try {
       if (editingTask) {
         // Update task
@@ -110,9 +112,11 @@ function App() {
       setIsFormOpen(false);
       setEditingTask(null);
       // Refetch to apply proper sorting
-      fetchTasks();
+      await fetchTasks(true);
     } catch (err) {
       showToast(err.response?.data?.message || 'Validation or Server error', 'error');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -229,6 +233,7 @@ function App() {
         onClose={handleCloseForm}
         onSubmit={handleFormSubmit}
         editingTask={editingTask}
+        isSubmitting={isSubmitting}
       />
 
       {/* Dynamic Toast Feedback alerts */}
